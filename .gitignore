@@ -32,6 +32,12 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local tooling / runtime artifacts
+.claude/
+.sixth/
+dev.log
 
 # vercel
 .vercel

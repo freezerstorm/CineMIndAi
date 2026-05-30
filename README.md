@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CineMind AI
 
-## Getting Started
+> Retrouvez n'importe quel film, série, anime ou documentaire à partir d'un simple souvenir, d'une scène, d'un dialogue ou d'un média — grâce à l'IA.
 
-First, run the development server:
+CineMind AI est une plateforme premium (style Netflix × Senpai Stream × ChatGPT) de recherche de contenus audiovisuels à partir d'informations incomplètes.
+
+**Ce dépôt contient la Phase 1 : la vitrine de design front-end** — une application Next.js 15 entièrement fonctionnelle côté interface, multilingue, tournant **hors-ligne sur des données fictives**. Toute la couche "IA / recherche" est simulée derrière `lib/mock/*` afin que le futur backend (TMDB + LLM + Qdrant) s'y branche sans toucher à l'UI.
+
+## ✨ Fonctionnalités (Phase 1)
+
+- **Accueil** — hero plein écran avec carrousel d'affiches, sections Tendances (Films / Séries / Animes / Documentaires) et exemples cliquables.
+- **Moteur de recherche IA** — saisie intelligente, **upload multimédia** (image / vidéo / audio), **agent conversationnel**, et **Memory Reconstruction Engine** (indices fiables vs incertains + questions ciblées).
+- **Résultats** — cartes premium avec **score de confiance animé** et explication « Pourquoi ce résultat ? ».
+- **Détail film** — bannière hero, synopsis, casting, réalisateur, bande-annonce, scènes correspondantes, films similaires.
+- **Espace utilisateur** — historique, favoris (persistés), recommandations, paramètres.
+- **Espace administrateur** — statistiques, films introuvables, monitoring IA.
+- **Multilingue** — 🇫🇷 Français · 🇬🇧 English · 🇪🇸 Español · 🇸🇦 العربية (avec **RTL**).
+- Design sombre premium : glassmorphism, dégradés d'accent violet, animations Framer Motion, responsive mobile/desktop.
+
+## 🧱 Stack
+
+| Couche | Techno |
+| --- | --- |
+| Framework | Next.js 16 (App Router) · React 19 · TypeScript |
+| Style | TailwindCSS v4 · composants façon shadcn/ui |
+| Animations | Framer Motion |
+| État client | Zustand |
+| i18n | next-intl (`fr` / `en` / `es` / `ar`) |
+| Images | next/image + CDN TMDB (avec repli dégradé) |
+
+## 🚀 Démarrage
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# http://localhost:3000  (redirige vers /fr)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build de production :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> Aucune clé API n'est nécessaire en Phase 1. Copiez `.env.example` vers `.env.local` lorsque vous brancherez le backend.
 
-## Learn More
+## 📁 Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/[locale]/        # routes localisées (home, search, movie/[id], dashboard, admin)
+components/
+  ui/                # primitives (button, card, badge, tabs, textarea, input, avatar)
+  layout/            # navbar (+ sélecteur de langue), footer
+  home/              # hero, tendances, exemples
+  search/            # saisie, upload, agent conversationnel, memory reconstruction
+  results/           # carte résultat + score de confiance + explication
+  movie/             # bande-annonce
+  dashboard/ admin/  # barre latérale, cartes stats, graphiques
+  shared/            # Poster, Backdrop, MovieCard, SectionRow, ConfidenceBar, Reveal
+lib/
+  mock/              # movies · search (moteur simulé) · dashboard
+  types.ts utils.ts
+store/               # zustand (favoris, état de recherche)
+i18n/  messages/      # config next-intl + traductions
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🗺️ Feuille de route (phases suivantes)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Hors périmètre de cette vitrine, mais l'architecture est prête à les accueillir :
 
-## Deploy on Vercel
+- **Backend** FastAPI (Python 3.12) + PostgreSQL
+- **Recherche vectorielle** Qdrant · **cache** Redis · **stockage** S3
+- **IA réelle** : compréhension (GPT/Claude), embeddings **BGE-M3**, **CLIP** (image), **Whisper** (audio), reranking LLM
+- Authentification, moteur de recommandation, SEO (sitemap + schema.org Movie)
+- Dockerisation complète (`docker-compose`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Pipeline IA cible
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`Compréhension → Extraction d'indices → Embedding → Recherche Qdrant → Raisonnement LLM → Classement → Résultats`
+
+## ⚠️ Note
+
+Données 100 % fictives à but de démonstration. Sources prévues en production : TMDB, IMDb, MovieLens, OpenSubtitles, Wikidata.
